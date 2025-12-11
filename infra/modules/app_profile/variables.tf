@@ -47,3 +47,14 @@ variable "waf_web_acl_arn" {
   type        = string
   description = "ARN of the WAF web ACL protecting the portal"
 }
+variable "profile_image_uri" {
+  type = string
+}
+
+variable "findings_image_uri" {
+  type = string
+}
+
+variable "auth_exchange_image_uri" {
+  type = string
+}

@@ -247,7 +247,24 @@
       max-width: 420px;         /* roughly half the card width */
       margin: 8px auto 0;       /* center it */
     }
-        .repo-bubbles {
+    .diagram-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 12px;
+    }
+
+    .diagram-block h3 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+    }
+
+    .diagram-block p {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+     .repo-bubbles {
       margin-top: 12px;
       padding: 12px 10px 8px;
       border-radius: 16px;
@@ -428,28 +445,51 @@
       </p>
     </section>
 
-    <!-- Architecture / diagram -->
-    <!-- Architecture / diagram -->
-<section class="section">
-  <h2>Architecture Overview</h2>
-  <p>
-    The SchoolCloud Portal runs entirely on AWS managed services. Static content is served from S3
-    through Amazon CloudFront and AWS WAF, while Amazon API Gateway and AWS Lambda handle profile
-    and activity logic backed by DynamoDB tables. CloudTrail, AWS Config, GuardDuty, Macie, Security
-    Hub, and IAM Access Analyzer provide logging, detection, and security analytics across the
-    environment.
-  </p>
-  <p class="muted" style="font-size:0.85rem;color:#6b7280;">
-    Diagram exported from the project’s AWS architecture model, including data flows from CloudFront
-    and Cognito through API Gateway, Lambda, DynamoDB, Macie, and the security services that feed
-    alerts into EventBridge and SNS.
-  </p>
+  
+        <!-- Architecture / diagram -->
+    <section class="section">
+      <h2>Architecture Overview</h2>
+      <p>
+        The SchoolCloud Portal runs entirely on AWS managed services. Static content is served from S3
+        through Amazon CloudFront and AWS WAF, while Amazon API Gateway and AWS Lambda handle profile
+        and activity logic backed by DynamoDB tables. CloudTrail, AWS Config, GuardDuty, Macie, Security
+        Hub, and IAM Access Analyzer provide logging, detection, and security analytics across the
+        environment.
+      </p>
 
-  <div class="diagram-wrapper">
-    <img src="/img/schoolcloud-architecture.png"
-         alt="SchoolCloud Portal architecture diagram">
-  </div>
-</section>
+      <div class="diagram-stack">
+        <!-- App architecture -->
+        <div class="diagram-block">
+          <h3>Application architecture</h3>
+          <p>
+            Shows the user request flow from browser to Cognito, CloudFront + WAF, S3, API Gateway,
+            Lambda, and DynamoDB using VPC endpoints.
+          </p>
+          <div class="diagram-wrapper">
+            <img
+              src="/img/schoolcloud-app-architecture.png"
+              alt="SchoolCloud Portal application architecture diagram"
+            >
+          </div>
+        </div>
+
+        <!-- Security architecture -->
+        <div class="diagram-block">
+          <h3>Security &amp; detection architecture</h3>
+          <p>
+            Highlights how CloudTrail, Config, GuardDuty, Macie, Security Hub, and IAM Access Analyzer
+            consume data and push high-risk findings into EventBridge, SNS, and the Security team.
+          </p>
+          <div class="diagram-wrapper">
+            <img
+              src="/img/schoolcloud-security-architecture.png"
+              alt="SchoolCloud Portal security and detection architecture diagram"
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
 
 <section class="section">
   <h2>Terraform infrastructure layout</h2>

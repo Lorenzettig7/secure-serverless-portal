@@ -20,3 +20,10 @@ variable "root_domain" {
   description = "Root domain, e.g. secureschoolcloud.org"
   type        = string
 }
+variable "pii_scanner_image_uri" {
+  type = string
+}
+
+variable "macie_ingest_image_uri" {
+  type = string
+}

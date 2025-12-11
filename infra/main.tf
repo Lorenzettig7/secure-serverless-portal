@@ -111,7 +111,9 @@ module "app_profile" {
   portal_kms_key_arn       = module.data.portal_kms_key_arn
   portal_bucket_name       = module.edge.web_bucket
   waf_web_acl_arn          = module.edge.web_acl_arn
-
+  profile_image_uri      = "${module.ecr.profile_repo_url}:v2"
+  findings_image_uri     = "${module.ecr.findings_repo_url}:v2"
+  auth_exchange_image_uri = "${module.ecr.auth_exchange_repo_url}:v2"
 }
 module "app_posture" {
   source                   = "./modules/app_posture"
@@ -127,6 +129,7 @@ module "app_posture" {
   portal_bucket_name       = module.edge.web_bucket
   waf_web_acl_arn          = module.edge.web_acl_arn
   allowed_origin           = "https://portal.secureschoolcloud.org"
+  posture_image_uri = "${module.ecr.posture_repo_url}:v2"
 }
 
 
@@ -142,6 +145,8 @@ module "app_telemetry" {
   private_subnet_ids       = module.network.private_subnet_ids
   lambda_security_group_id = module.network.lambda_security_group_id
   telemetry_function_name  = "ssp-telemetry"
+  telemetry_image_uri = "${module.ecr.telemetry_repo_url}:v2"
+
 }
 
 # Request cert in us-east-1 (CloudFront requirement)
@@ -190,4 +195,11 @@ module "data" {
   api_base_url   = local.api_base_url
   cognito_issuer = local.cognito_issuer
   root_domain    = var.root_domain
+  pii_scanner_image_uri = "${module.ecr.pii_scanner_repo_url}:v2"
+  macie_ingest_image_uri = "${module.ecr.macie_ingest_repo_url}:v2"
+}
+
+module "ecr" {
+  source         = "./modules/ecr"
+  project_prefix = var.project_prefix
 }

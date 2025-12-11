@@ -87,12 +87,10 @@ resource "aws_iam_role_policy" "inline" {
 resource "aws_lambda_function" "posture" {
   function_name = "${var.project_prefix}-posture"
   role          = aws_iam_role.lambda.arn
-  handler       = "posture_handler.handler"
-  runtime       = "python3.12"
+  package_type = "Image"
+  image_uri    = var.posture_image_uri
+  architectures = ["arm64"]
   timeout       = 10
-
-  filename         = data.archive_file.posture_zip.output_path
-  source_code_hash = data.archive_file.posture_zip.output_base64sha256
 
   environment {
     variables = {

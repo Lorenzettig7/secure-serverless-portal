@@ -10,3 +10,6 @@ variable "telemetry_function_name" {
   type        = string
   description = "Name of the telemetry lambda function (e.g., ssp-telemetry)"
 }
+variable "telemetry_image_uri" {
+  type = string
+}

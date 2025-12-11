@@ -5,11 +5,9 @@ data "aws_caller_identity" "this" {}
 data "aws_cloudwatch_log_group" "profile" {
   name = var.profile_log_group_name
 }
-data "aws_lambda_function" "telemetry" {
-  function_name = var.telemetry_function_name
-}
+
 locals {
-  telemetry_role_name = basename(data.aws_lambda_function.telemetry.role)
+  telemetry_role_name = basename(aws_lambda_function.telemetry.role)
   # e.g., "ssp-telemetry-lambda-role"
 }
 data "archive_file" "telemetry_zip" {
@@ -117,13 +115,15 @@ resource "aws_iam_role_policy" "lambda_policy" {
 resource "aws_lambda_function" "telemetry" {
   function_name    = "${var.project_prefix}-telemetry"
   role             = aws_iam_role.lambda.arn
-  handler          = "telemetry_handler.handler"
-  runtime          = "python3.10"
+  package_type = "Image"
+  image_uri    = var.telemetry_image_uri
+  architectures = ["arm64"]
   timeout          = 15
   memory_size      = 128
-  filename         = data.archive_file.telemetry_zip.output_path
-  source_code_hash = data.archive_file.telemetry_zip.output_base64sha256
   publish          = true
+  image_config {
+    command = ["handler.lambda_handler"]
+  }
   vpc_config {
     subnet_ids         = var.private_subnet_ids
     security_group_ids = [var.lambda_security_group_id]

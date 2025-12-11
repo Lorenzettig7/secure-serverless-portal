@@ -1,0 +1,79 @@
+name: Build and Push Lambda Images
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "apps/lambda/**"
+      - "infra/modules/ecr/**"
+      - "infra/modules/app_*/**"
+      - "infra/modules/data/**"
+  pull_request:
+    paths:
+      - "apps/lambda/**"
+      - "infra/modules/ecr/**"
+      - "infra/modules/app_*/**"
+      - "infra/modules/data/**"
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ssp-github-deploy-role
+          aws-region: us-east-1
+
+      - name: Login to ECR
+        run: |
+          aws ecr get-login-password --region us-east-1 \
+            | docker login --username AWS --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
+
+      - name: Build & push Profile image
+        run: |
+          cd apps/lambda/profile
+          docker build -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-profile-lambda:v2 .
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-profile-lambda:v2
+
+      - name: Build & push Telemetry image
+        run: |
+          cd apps/lambda/telemetry
+          docker build -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-telemetry-lambda:v2 .
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-telemetry-lambda:v2
+
+      - name: Build & push Findings image
+        run: |
+          cd apps/lambda/findings
+          docker build -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-findings-lambda:v2 .
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-findings-lambda:v2
+
+      - name: Build & push Posture image
+        run: |
+          cd apps/lambda/posture
+          docker build -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-posture-lambda:v2 .
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-posture-lambda:v2
+
+      - name: Build & push Auth Exchange image
+        run: |
+          cd apps/lambda/auth_exchange
+          docker build -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-auth-exchange-lambda:v2 .
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-auth-exchange-lambda:v2
+
+      - name: Build & push PII Scanner image
+        run: |
+          cd apps/lambda/pii_scanner
+          docker build -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-pii-scanner-lambda:v2 .
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-pii-scanner-lambda:v2
+
+      - name: Build & push Macie Ingest image
+        run: |
+          cd apps/lambda/macie_ingest
+          docker build -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-macie-ingest-lambda:v2 .
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/${{ vars.PROJECT_PREFIX }}-macie-ingest-lambda:v2

@@ -1,20 +1,5 @@
 data "aws_caller_identity" "current" {}
 
-data "archive_file" "profile_zip" {
-  type        = "zip"
-  source_file = "${path.root}/../apps/lambda/profile_handler.py"
-  output_path = "${path.module}/build/profile_handler.zip"
-}
-data "archive_file" "auth_exchange" {
-  type        = "zip"
-  source_file = "${path.root}/../apps/lambda/auth_exchange.py"
-  output_path = "${path.module}/build/auth_exchange.zip"
-}
-data "archive_file" "findings_zip" {
-  type        = "zip"
-  source_file = "${path.root}/../apps/lambda/findings_handler.py"
-  output_path = "${path.module}/build/findings_handler.zip"
-}
 
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
@@ -155,10 +140,12 @@ resource "aws_iam_role_policy" "findings_kms" {
 resource "aws_lambda_function" "findings" {
   function_name    = "${var.project_prefix}-findings"
   role             = aws_iam_role.findings_role.arn
-  filename         = data.archive_file.findings_zip.output_path
-  source_code_hash = data.archive_file.findings_zip.output_base64sha256
-  handler          = "findings_handler.handler"
-  runtime          = "python3.11"
+  package_type = "Image"
+  image_uri    = var.findings_image_uri
+  architectures = ["arm64"]
+  image_config {
+    command = ["handler.lambda_handler"]
+  }
   timeout          = 10
 
   environment {
@@ -176,10 +163,12 @@ resource "aws_lambda_function" "findings" {
 resource "aws_lambda_function" "profile" {
   function_name    = "${var.project_prefix}-profile"
   role             = aws_iam_role.lambda.arn
-  filename         = data.archive_file.profile_zip.output_path
-  source_code_hash = data.archive_file.profile_zip.output_base64sha256
-  handler          = "profile_handler.handler"
-  runtime          = "python3.10"
+  package_type = "Image"
+  image_uri    = var.profile_image_uri
+  architectures = ["arm64"] 
+  image_config {
+    command = ["handler.lambda_handler"]
+  }
 
   vpc_config {
     subnet_ids         = var.private_subnet_ids
@@ -295,11 +284,13 @@ resource "aws_lambda_permission" "allow_api" {
 }
 resource "aws_lambda_function" "auth_exchange" {
   function_name    = "${var.project_prefix}-auth-exchange"
-  filename         = data.archive_file.auth_exchange.output_path
-  source_code_hash = data.archive_file.auth_exchange.output_base64sha256
-  handler          = "auth_exchange.lambda_handler"
-  runtime          = "python3.10"
+  package_type = "Image"
+  image_uri    = var.auth_exchange_image_uri
   role             = aws_iam_role.lambda.arn
+  architectures = ["arm64"]
+  image_config {
+    command = ["handler.lambda_handler"]
+  }
 
   environment {
     variables = {

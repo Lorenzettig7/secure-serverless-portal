@@ -16,3 +16,7 @@ variable "waf_web_acl_arn" {}
 variable "allowed_origin" {
   default = "https://portal.secureschoolcloud.org"
 }
+
+variable "posture_image_uri" {
+  type = string
+}

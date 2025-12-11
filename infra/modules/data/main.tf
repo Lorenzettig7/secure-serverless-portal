@@ -1,14 +1,5 @@
 # infra/modules/data/main.tf
-data "archive_file" "pii_scanner_zip" {
-  type        = "zip"
-  source_file = "${path.root}/../apps/lambda/pii_scanner.py"
-  output_path = "${path.module}/build/pii_scanner.zip"
-}
-data "archive_file" "macie_ingest_zip" {
-  type        = "zip"
-  source_file = "${path.root}/../apps/lambda/macie_ingest.py"
-  output_path = "${path.module}/build/macie_ingest.zip"
-}
+
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
     effect = "Allow"
@@ -160,10 +151,12 @@ resource "aws_iam_role_policy" "pii_scanner_policy" {
 resource "aws_lambda_function" "pii_scanner" {
   function_name    = "${var.project_prefix}-pii-scanner"
   role             = aws_iam_role.pii_scanner_role.arn
-  filename         = data.archive_file.pii_scanner_zip.output_path
-  source_code_hash = data.archive_file.pii_scanner_zip.output_base64sha256
-  handler          = "pii_scanner.handler"
-  runtime          = "python3.11"
+  package_type = "Image"
+  image_uri    = var.pii_scanner_image_uri
+  architectures = ["arm64"]
+  image_config {
+    command = ["handler.lambda_handler"]
+  }
   timeout          = 10
 
   environment {
@@ -288,11 +281,13 @@ resource "aws_iam_role_policy" "macie_ingest_ddb" {
 resource "aws_lambda_function" "macie_ingest" {
   function_name    = "${var.project_prefix}-macie-ingest"
   role             = aws_iam_role.macie_ingest_role.arn
-  filename         = data.archive_file.macie_ingest_zip.output_path
-  source_code_hash = data.archive_file.macie_ingest_zip.output_base64sha256
-  handler          = "macie_ingest.handler"
-  runtime          = "python3.11"
+  package_type = "Image"
+  image_uri    = var.macie_ingest_image_uri
+  architectures = ["arm64"]
   timeout          = 15
+  image_config {
+    command = ["handler.lambda_handler"]
+  }
 
   environment {
     variables = {
